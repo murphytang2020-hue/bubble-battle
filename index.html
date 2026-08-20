@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bubble Battle</title>
+<style>
+  :root{
+    --bg-0:#0b0f1a;
+    --bg-1:#131a2b;
+    --panel:#1a2338;
+    --line:#2c3a5c;
+    --accent:#ff6b4a;
+    --accent-2:#4ad0ff;
+    --text:#eaf0ff;
+    --text-dim:#8fa0c7;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:radial-gradient(1400px 900px at 50% -10%, #1c2947 0%, var(--bg-0) 55%);
+    color:var(--text);
+    font-family:"Segoe UI",Arial,sans-serif;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    min-height:100%;
+    padding:18px 12px 40px;
+  }
+  h1{
+    font-size:28px;
+    letter-spacing:2px;
+    margin:6px 0 2px;
+    font-weight:800;
+  }
+  h1 span{color:var(--accent);}
+  .sub{color:var(--text-dim);font-size:13px;margin-bottom:18px;letter-spacing:1px;}
+
+  /* ---------- Menu ---------- */
+  #menu{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    width:100%;
+    max-width:480px;
+    margin-top:10px;
+  }
+  .card{
+    background:linear-gradient(180deg,var(--panel),#151d33);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px 20px;
+  }
+  .card h3{margin:0 0 6px;font-size:16px;letter-spacing:1px;}
+  .card p{margin:0 0 12px;color:var(--text-dim);font-size:13px;line-height:1.7;}
+  button{
+    font-family:inherit;
+    cursor:pointer;
+    border:none;
+    border-radius:10px;
+    padding:11px 16px;
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:1px;
+    transition:transform .12s ease, filter .12s ease, background .12s ease;
+  }
+  button:active{transform:scale(0.96);}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#ff9166);color:#1a0f0a;}
+  .btn-secondary{background:linear-gradient(135deg,var(--accent-2),#7fe3ff);color:#04212b;}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text);}
+  .btn-ghost:hover{border-color:var(--accent-2);}
+  .btn-ghost.active{background:linear-gradient(135deg,var(--accent-2),#7fe3ff);color:#04212b;border-color:transparent;}
+  .row{display:flex;gap:10px;}
+  label.fld{display:block;font-size:11px;color:var(--text-dim);margin:0 0 4px;letter-spacing:1px;}
+  input[type=text]{
+    background:var(--bg-1);
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:8px;
+    padding:10px 12px;
+    font-size:14px;
+    width:100%;
+  }
+  input[type=text].code{
+    letter-spacing:3px;
+    text-transform:uppercase;
+    width:120px;
+    text-align:center;
+  }
+  .nameRow{display:flex;gap:10px;margin-bottom:12px;}
+  .nameRow > div{flex:1;}
+  #onlineStatus{font-size:12px;color:var(--text-dim);margin-top:8px;min-height:16px;}
+
+  /* ---------- Game ---------- */
+  #gameWrap{display:none;flex-direction:column;align-items:center;width:100%;}
+  #boards{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;align-items:flex-start;}
+  .boardCol{display:flex;flex-direction:column;align-items:center;}
+  .boardLabel{
+    font-size:13px;
+    letter-spacing:1px;
+    color:var(--text-dim);
+    margin-bottom:6px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    text-align:center;
+  }
+  .boardLabel .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;}
+  .boardLabel.p2 .dot{background:var(--accent-2);}
+  .boardLabel b{color:var(--text);}
+  canvas{
+    background:radial-gradient(circle at 50% 0%, #182238 0%, #0d1424 100%);
+    border:1px solid var(--line);
+    border-radius:10px;
+    touch-action:none;
+    max-width:100%;
+    height:auto;
+    display:block;
+  }
+  .stat{font-size:12px;color:var(--text-dim);margin-top:6px;}
+  .stat b{color:var(--text);}
+  #hint{margin-top:16px;color:var(--text-dim);font-size:12px;text-align:center;max-width:760px;line-height:1.8;}
+  #topBar{display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap;justify-content:center;}
+  #roomBadge{
+    font-size:12px;color:var(--text-dim);
+    background:var(--bg-1);border:1px solid var(--line);
+    padding:5px 10px;border-radius:8px;letter-spacing:1px;
+  }
+  #backBtn,#muteBtn{font-size:12px;padding:7px 12px;}
+  #overlay{
+    display:none;position:fixed;inset:0;background:rgba(6,9,18,.85);
+    align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:20;
+    text-align:center;
+  }
+  #overlay h2{font-size:36px;margin:0;letter-spacing:2px;}
+  #overlay p{color:var(--text-dim);margin:0;font-size:14px;}
+
+  /* ---------- Roster (team modes) ---------- */
+  #roster{display:none;gap:24px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;width:100%;max-width:760px;}
+  .rosterTeam{
+    flex:1;min-width:220px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px 14px;
+  }
+  .rosterTeam h4{margin:0 0 8px;font-size:12px;letter-spacing:1px;color:var(--text-dim);display:flex;align-items:center;gap:6px;}
+  .rosterTeam h4 .dot{width:8px;height:8px;border-radius:50%;}
+  .rosterTeam.teamA h4 .dot{background:var(--accent);}
+  .rosterTeam.teamB h4 .dot{background:var(--accent-2);}
+  .rosterRow{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-top:1px solid rgba(255,255,255,.05);}
+  .rosterRow:first-of-type{border-top:none;}
+  .rosterTop{display:flex;justify-content:space-between;font-size:12px;}
+  .rosterTop .rname{color:var(--text);font-weight:600;}
+  .rosterTop .rname.me::after{content:" (you)";color:var(--text-dim);font-weight:400;}
+  .rosterTop .rname.dead{color:var(--text-dim);text-decoration:line-through;}
+  .rosterTop .rscore{color:var(--text-dim);}
+  .fillBar{height:5px;border-radius:3px;background:#0d1424;overflow:hidden;}
+  .fillBar > i{display:block;height:100%;background:linear-gradient(90deg,#5bff9e,#ffd24a);}
+  .fillBar > i.danger{background:linear-gradient(90deg,#ffd24a,#ff5b5b);}
+
+  @media (max-width:700px){
+    #boards{ flex-direction:column; align-items:center; gap:22px; }
+    canvas{ width:94vw; max-width:520px; }
+    .nameRow{ flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Bubble <span>Battle</span></h1>
+<div class="sub">CLASSIC BUBBLE SHOOTER · LOCAL 2P · ONLINE 1V1 / 2V2 / 3V3</div>
+
+<div id="menu">
+  <div class="card">
+    <h3>🎮 Same Computer</h3>
+    <p>Split screen — both players share one computer, keyboard only.<br>
+    <b>Player 1:</b> A / D to aim, W or Space to shoot<br>
+    <b>Player 2:</b> ← / → to aim, Enter to shoot</p>
+    <div class="nameRow">
+      <div>
+        <label class="fld">Player 1 name</label>
+        <input type="text" id="p1NameInput" maxlength="14" placeholder="Player 1">
+      </div>
+      <div>
+        <label class="fld">Player 2 name</label>
+        <input type="text" id="p2NameInput" maxlength="14" placeholder="Player 2">
+      </div>
+    </div>
+    <button class="btn-primary" style="width:100%" onclick="startLocal()">Start Local Battle</button>
+    <div id="localStatsLine" style="font-size:11px;color:var(--text-dim);margin-top:10px;text-align:center;">Local record — loading...</div>
+  </div>
+  <div class="card">
+    <h3>🌐 Online Battle (Different Computers)</h3>
+    <p>Pick a team size, create a room, and send the 4-letter code to your friends — they join with the code and are auto-balanced onto a team. Everyone needs to keep their page open while playing.</p>
+    <div style="margin-bottom:12px;">
+      <label class="fld">Your name</label>
+      <input type="text" id="myNameInput" maxlength="14" placeholder="You">
+    </div>
+    <label class="fld">Team size (for creating a room)</label>
+    <div class="row" style="margin-bottom:12px;">
+      <button type="button" class="btn-ghost teamSizeBtn active" data-size="1" onclick="selectTeamSize(1)" style="flex:1">1v1</button>
+      <button type="button" class="btn-ghost teamSizeBtn" data-size="2" onclick="selectTeamSize(2)" style="flex:1">2v2</button>
+      <button type="button" class="btn-ghost teamSizeBtn" data-size="3" onclick="selectTeamSize(3)" style="flex:1">3v3</button>
+    </div>
+    <div class="row">
+      <button class="btn-secondary" style="flex:1" onclick="createRoom()">Create Room</button>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <input type="text" class="code" id="roomInput" maxlength="4" placeholder="CODE">
+      <button class="btn-ghost" style="flex:1" onclick="joinRoom()">Join Room</button>
+    </div>
+    <div id="onlineStatus"></div>
+    <div id="onlineStatsLine" style="font-size:11px;color:var(--text-dim);margin-top:8px;text-align:center;">Your online record — loading...</div>
+  </div>
+</div>
+
+<div id="gameWrap">
+  <div id="topBar">
+    <button class="btn-ghost" id="backBtn" onclick="backToMenu()">← Back to Menu</button>
+    <button class="btn-ghost" id="muteBtn" onclick="toggleMute()">🔊 Music</button>
+    <div id="roomBadge" style="display:none;"></div>
+  </div>
+  <div id="roster"></div>
+  <div id="boards"></div>
+  <div id="hint"></div>
+</div>
+
+<div id="overlay">
+  <h2 id="overlayTitle"></h2>
+  <p id="overlaySub"></p>
+  <button class="btn-primary" onclick="backToMenu()">Back to Menu</button>
+</div>
+
+<script>
+/* ============================================================
+   Audio — procedurally generated with Web Audio (no external
+   files needed). Covers shoot/pop/overflow/win SFX plus a small
+   looping background tune. Everything is muted until the first
+   user gesture (browser autoplay policy) then starts automatically.
+============================================================ */
+const AudioEngine = (function(){
+  let ctx = null;
+  let musicOn = true;
+  let musicTimer = null;
+  let noteIndex = 0;
+  const scale = [220.0, 246.9, 261.6, 293.7, 329.6, 293.7, 261.6, 246.9];
+
+  function ac(){
+    if(!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) ctx = new AC();
+    }
+    return ctx;
+  }
+  function resume(){
+    const c = ac();
+    if(c && c.state === 'suspended') c.resume();
+  }
+  function tone(freq, dur, type, vol, delay){
+    const c = ac();
+    if(!c) return;
+    const t0 = c.currentTime + (delay||0);
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.001, vol||0.15), t0+0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain); gain.connect(c.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+  }
+  function shoot(){
+    tone(640, 0.09, 'triangle', 0.16, 0);
+    tone(920, 0.06, 'triangle', 0.08, 0.02);
+  }
+  function pop(clusterSize){
+    const base = 420 + Math.min(clusterSize, 10) * 34;
+    tone(base, 0.11, 'square', 0.14, 0);
+    tone(base * 1.5, 0.09, 'square', 0.08, 0.035);
+  }
+  function garbage(){
+    tone(180, 0.22, 'sawtooth', 0.12, 0);
+    tone(140, 0.22, 'sawtooth', 0.10, 0.05);
+  }
+  function overflow(){
+    tone(220, 0.4, 'sawtooth', 0.18, 0);
+    tone(140, 0.5, 'sawtooth', 0.16, 0.12);
+  }
+  function win(){
+    [0,0.13,0.26,0.42].forEach((d,i)=> tone(440 + i*180, 0.2, 'triangle', 0.18, d));
+  }
+  function startMusic(){
+    if(musicTimer) return;
+    musicTimer = setInterval(()=>{
+      if(!musicOn) return;
+      tone(scale[noteIndex % scale.length], 0.34, 'sine', 0.11, 0);
+      if(noteIndex % 4 === 0) tone(scale[noteIndex % scale.length]/2, 0.34, 'sine', 0.085, 0);
+      noteIndex++;
+    }, 430);
+  }
+  function stopMusic(){
+    if(musicTimer){ clearInterval(musicTimer); musicTimer = null; }
+    noteIndex = 0;
+  }
+  function toggleMusic(){ musicOn = !musicOn; return musicOn; }
+  function isMusicOn(){ return musicOn; }
+  return { resume, shoot, pop, garbage, overflow, win, startMusic, stopMusic, toggleMusic, isMusicOn };
+})();
+function toggleMute(){
+  const on = AudioEngine.toggleMusic();
+  document.getElementById('muteBtn').textContent = on ? '🔊 Music' : '🔇 Music';
+}
+
+/* ============================================================
+   Config
+============================================================ */
+const COLORS = ['#ff5b5b','#4ad0ff','#5bff9e','#ffd24a','#c77dff','#ff8fd1'];
+const R = 20;              // bubble radius (slightly smaller board for desktop)
+const D = R*2;
+const ROW_H = D*0.87;
+const COLS = 10;           // wider board
+const MAX_ROWS = 18;       // vertical room
+const DANGER_ROW = 16;     // pushed lower again -> even more forgiving before game over
+const INIT_ROWS = 4;       // fewer starting rows -> less initial pressure
+const PALETTE_N = 4;       // fewer colors in play -> matches are statistically easier to find
+const ROT_BASE_SPEED = 0.8;  // rad/sec the instant a key is pressed (fine control)
+const ROT_MAX_SPEED  = 3.6;  // rad/sec once the key has been held for a while
+const ROT_RAMP_TIME  = 0.5;  // seconds to ramp from base to max speed
+const GRAVITY = 0.32;        // px/frame^2 for popped bubbles falling off the board
+
+function boardPixelW(){ return COLS*D + R + 12; }
+function boardPixelH(){ return MAX_ROWS*ROW_H + D + 74; }
+function cellX(r,c){ const shift = (r%2===1)? D/2 : 0; return 6 + R + c*D + shift; }
+function cellY(r,c){ return 6 + R + r*ROW_H; }
+function neighborsOf(r,c){
+  if(r%2===0){
+    return [[r,c-1],[r,c+1],[r-1,c-1],[r-1,c],[r+1,c-1],[r+1,c]];
+  } else {
+    return [[r,c-1],[r,c+1],[r-1,c],[r-1,c+1],[r+1,c],[r+1,c+1]];
+  }
+}
+function inBounds(r,c){ return r>=0 && r<MAX_ROWS && c>=0 && c<COLS; }
+
+function makeEmptyBoard(){
+  const b = [];
+  for(let r=0;r<MAX_ROWS;r++){ b.push(new Array(COLS).fill(null)); }
+  return b;
+}
+function randomInitBoard(){
+  const b = makeEmptyBoard();
+  for(let r=0;r<INIT_ROWS;r++){
+    for(let c=0;c<COLS;c++){
+      if(r%2===1 && c===COLS-1) continue;
+      b[r][c] = Math.floor(Math.random()*PALETTE_N);
+    }
+  }
+  // Repair pass: the row closest to the shooter (the one players can hit
+  // right away) shouldn't hand out a bunch of free pre-formed matches at
+  // the start. Re-roll any front-row cell that's already part of a 3+
+  // cluster until it isn't, favoring colors that avoid an instant match.
+  const frontRow = INIT_ROWS-1;
+  for(let c=0;c<COLS;c++){
+    if(b[frontRow][c]===null) continue;
+    let guard = 0;
+    while(findCluster(b, frontRow, c).length>=3 && guard<12){
+      const neighborColors = new Set();
+      for(const [nr,nc] of neighborsOf(frontRow,c)){
+        if(inBounds(nr,nc) && b[nr][nc]!==null) neighborColors.add(b[nr][nc]);
+      }
+      const safe = [];
+      for(let i=0;i<PALETTE_N;i++) if(!neighborColors.has(i)) safe.push(i);
+      const pool = safe.length ? safe : [0,1,2,3];
+      b[frontRow][c] = pool[Math.floor(Math.random()*pool.length)];
+      guard++;
+    }
+  }
+  return b;
+}
+function colorsPresent(board){
+  const s = new Set();
+  for(let r=0;r<MAX_ROWS;r++) for(let c=0;c<COLS;c++) if(board[r][c]!==null) s.add(board[r][c]);
+  return [...s];
+}
+function nextColorFor(board){
+  const present = colorsPresent(board);
+  if(present.length===0) return Math.floor(Math.random()*PALETTE_N);
+  return present[Math.floor(Math.random()*present.length)];
+}
+function findCluster(board, r, c){
+  const color = board[r][c];
+  if(color===null) return [];
+  const seen = new Set([r+','+c]);
+  const stack = [[r,c]];
+  const cluster = [[r,c]];
+  while(stack.length){
+    const [cr,cc] = stack.pop();
+    for(const [nr,nc] of neighborsOf(cr,cc)){
+      if(!inBounds(nr,nc)) continue;
+      const key = nr+','+nc;
+      if(seen.has(key)) continue;
+      if(board[nr][nc]===color){
+        seen.add(key);
+        cluster.push([nr,nc]);
+        stack.push([nr,nc]);
+      }
+    }
+  }
+  return cluster;
+}
+/* Removes bubbles not connected to the ceiling, returns the list
+   of {r,c,color} removed (so the caller can animate them falling). */
+function removeFloating(board){
+  const reach = new Set();
+  const stack = [];
+  for(let c=0;c<COLS;c++){ if(board[0][c]!==null){ reach.add('0,'+c); stack.push([0,c]); } }
+  while(stack.length){
+    const [cr,cc] = stack.pop();
+    for(const [nr,nc] of neighborsOf(cr,cc)){
+      if(!inBounds(nr,nc)) continue;
+      const key = nr+','+nc;
+      if(reach.has(key)) continue;
+      if(board[nr][nc]!==null){ reach.add(key); stack.push([nr,nc]); }
+    }
+  }
+  const removed = [];
+  for(let r=0;r<MAX_ROWS;r++){
+    for(let c=0;c<COLS;c++){
+      if(board[r][c]!==null && !reach.has(r+','+c)){
+        removed.push({r,c,color:board[r][c]});
+        board[r][c]=null;
+      }
+    }
+  }
+  return removed;
+}
+function insertGarbageRow(board){
+  for(let r=MAX_ROWS-1;r>0;r--){ board[r] = board[r-1]; }
+  const row = new Array(COLS).fill(null);
+  const gapIdx = Math.floor(Math.random()*COLS);
+  for(let c=0;c<COLS;c++){ if(c!==gapIdx) row[c] = Math.floor(Math.random()*PALETTE_N); }
+  board[0] = row;
+}
+function isOverflow(board){
+  for(let c=0;c<COLS;c++){ if(board[DANGER_ROW][c]!==null) return true; }
+  return false;
+}
+function isCleared(board){
+  for(let r=0;r<MAX_ROWS;r++) for(let c=0;c<COLS;c++) if(board[r][c]!==null) return false;
+  return true;
+}
+function colorHex(idx){ return COLORS[idx] || '#5b6478'; }
+/* How full a board is, used for the roster's danger bar (0-100). */
+function fillPercent(board){
+  let lastRow = -1;
+  for(let r=0;r<MAX_ROWS;r++){
+    for(let c=0;c<COLS;c++){ if(board[r][c]!==null){ lastRow = r; break; } }
+  }
+  if(lastRow<0) return 0;
+  return Math.min(100, Math.round(((lastRow+1)/(DANGER_ROW+1))*100));
+}
+
+/* ============================================================
+   Game class — one player's board, render loop, shooting logic.
+   Aiming/shooting is always driven externally (rotate()/shoot()),
+   except boards with mouseControl which also accept mouse/touch.
+============================================================ */
+class Game{
+  constructor(canvas, opts){
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.onPop = opts.onPop || function(){};
+    this.onOverflow = opts.onOverflow || function(){};
+    this.onClear = opts.onClear || function(){};
+    this.onShot = opts.onShot || function(){};
+    this.reviveOnClear = !!opts.reviveOnClear; // team modes: clearing refills instead of ending the match
+    canvas.width = boardPixelW();
+    canvas.height = boardPixelH();
+
+    this.board = randomInitBoard();
+    this.over = false;
+    this.won = false;
+    this.score = 0;
+
+    this.shooterX = canvas.width/2;
+    this.shooterY = canvas.height - 34;
+    this.angle = -Math.PI/2;
+    this.curColor = nextColorFor(this.board);
+    this.nextColorVal = nextColorFor(this.board);
+
+    this.flying = null;
+    this.falling = [];       // bubbles that popped and are dropping off-screen
+    this.pendingGarbage = 0;
+
+    if(opts.mouseControl){
+      canvas.addEventListener('mousemove', e=>{
+        const rect = canvas.getBoundingClientRect();
+        const mx = (e.clientX-rect.left) * (canvas.width/rect.width);
+        const my = (e.clientY-rect.top) * (canvas.height/rect.height);
+        this.aimAt(mx,my);
+      });
+      canvas.addEventListener('click', ()=> this.shoot());
+
+      // Touch support for mobile: drag across the board to aim (same
+      // precision as mouse-hover aiming, nothing extra), lift your
+      // finger to fire — no auto-aim or assisted targeting.
+      const touchAim = (e)=>{
+        const t = e.touches[0];
+        if(!t) return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = (t.clientX-rect.left) * (canvas.width/rect.width);
+        const my = (t.clientY-rect.top) * (canvas.height/rect.height);
+        this.aimAt(mx,my);
+      };
+      canvas.addEventListener('touchstart', e=>{ e.preventDefault(); touchAim(e); }, {passive:false});
+      canvas.addEventListener('touchmove', e=>{ e.preventDefault(); touchAim(e); }, {passive:false});
+      canvas.addEventListener('touchend', e=>{ e.preventDefault(); this.shoot(); }, {passive:false});
+    }
+  }
+  aimAt(x,y){
+    let a = Math.atan2(y-this.shooterY, x-this.shooterX);
+    const min=-Math.PI+0.1, max=-0.1;
+    if(a>0) a = a-2*Math.PI;
+    a = Math.max(min, Math.min(max, a));
+    this.angle = a;
+  }
+  rotate(delta){
+    const min=-Math.PI+0.1, max=-0.1;
+    this.angle = Math.max(min, Math.min(max, this.angle+delta));
+  }
+  applyPendingGarbage(){
+    while(this.pendingGarbage>0){
+      insertGarbageRow(this.board);
+      this.pendingGarbage--;
+      AudioEngine.garbage();
+      if(isOverflow(this.board) && !this.over){
+        this.over = true; AudioEngine.overflow(); this.onOverflow();
+      }
+    }
+  }
+  shoot(){
+    if(this.over || this.flying) return;
+    this.applyPendingGarbage();
+    if(this.over) return;
+    const speed = 13;
+    this.flying = {
+      x:this.shooterX, y:this.shooterY,
+      vx: Math.cos(this.angle)*speed,
+      vy: Math.sin(this.angle)*speed,
+      color: this.curColor
+    };
+    this.curColor = this.nextColorVal;
+    this.nextColorVal = nextColorFor(this.board);
+    AudioEngine.shoot();
+    this.onShot();
+  }
+  update(){
+    if(this.flying && !this.over){
+      const f = this.flying;
+      f.x += f.vx; f.y += f.vy;
+      if(f.x - R <= 0){ f.x = R; f.vx *= -1; }
+      if(f.x + R >= this.canvas.width){ f.x = this.canvas.width - R; f.vx *= -1; }
+      let collided = false;
+      let hitCell = null;
+      if(f.y - R <= 6){ collided = true; }
+      if(!collided){
+        outer:
+        for(let r=0;r<MAX_ROWS;r++){
+          for(let c=0;c<COLS;c++){
+            if(this.board[r][c]===null) continue;
+            const cx = cellX(r,c), cy = cellY(r,c);
+            const dx = f.x-cx, dy = f.y-cy;
+            if(dx*dx+dy*dy <= (D*0.92)*(D*0.92)){
+              collided = true; hitCell = [r,c];
+              break outer;
+            }
+          }
+        }
+      }
+      if(collided){
+        const cell = this.findSnapCell(f.x,f.y,hitCell);
+        this.board[cell[0]][cell[1]] = f.color;
+        this.flying = null;
+        this.resolveAfterPlace(cell[0], cell[1]);
+      }
+    }
+    // Popped bubbles keep falling (with gravity) even after game over,
+    // so the drop always finishes visually.
+    if(this.falling.length){
+      const h = this.canvas.height;
+      this.falling = this.falling.filter(b=>{
+        b.vy += GRAVITY;
+        b.x += b.vx;
+        b.y += b.vy;
+        b.rot += b.vrot;
+        return b.y - R < h + 20;
+      });
+    }
+  }
+  findSnapCell(x,y,hitCell){
+    let candidates = [];
+    if(hitCell){
+      const [hr,hc] = hitCell;
+      candidates.push([hr,hc]);
+      for(const n of neighborsOf(hr,hc)) candidates.push(n);
+    }
+    const approxRow = Math.max(0, Math.round((y-6-R)/ROW_H));
+    for(let dr=-1;dr<=1;dr++){
+      for(let dc=-1;dc<=1;dc++){
+        candidates.push([approxRow+dr, dc]);
+      }
+    }
+    let best=null, bestD=Infinity;
+    for(const [r,c] of candidates){
+      if(!inBounds(r,c)) continue;
+      if(this.board[r][c]!==null) continue;
+      const cx=cellX(r,c), cy=cellY(r,c);
+      const dist=(cx-x)*(cx-x)+(cy-y)*(cy-y);
+      if(dist<bestD){ bestD=dist; best=[r,c]; }
+    }
+    if(!best){
+      for(let r=0;r<MAX_ROWS;r++) for(let c=0;c<COLS;c++) if(this.board[r][c]===null) return [r,c];
+      return [0,0];
+    }
+    return best;
+  }
+  /* Turn a list of {r,c,color} board cells into falling physics objects
+     instead of just deleting them, so they visibly drop off the board. */
+  dropCells(cells){
+    for(const {r,c,color} of cells){
+      this.falling.push({
+        x: cellX(r,c), y: cellY(r,c),
+        vx: (Math.random()-0.5)*4,
+        vy: -2 - Math.random()*2.5,
+        rot: 0, vrot: (Math.random()-0.5)*0.3,
+        color
+      });
+    }
+  }
+  resolveAfterPlace(r,c){
+    const cluster = findCluster(this.board, r, c);
+    if(cluster.length>=3){
+      const clusterCells = cluster.map(([cr,cc])=>({r:cr,c:cc,color:this.board[cr][cc]}));
+      for(const [cr,cc] of cluster) this.board[cr][cc]=null;
+      const floatingCells = removeFloating(this.board);
+      this.dropCells(clusterCells);
+      this.dropCells(floatingCells);
+      const popped = clusterCells.length + floatingCells.length;
+      this.score += popped*10;
+      AudioEngine.pop(clusterCells.length);
+      const garbageN = Math.max(0, Math.floor((clusterCells.length-3)/2)) + Math.floor(floatingCells.length/4);
+      if(garbageN>0) this.onPop(garbageN);
+      if(isCleared(this.board)){
+        if(this.reviveOnClear){
+          this.board = randomInitBoard();
+          this.score += 50;
+        } else {
+          this.won = true; this.over = true; AudioEngine.win();
+        }
+        this.onClear();
+      }
+    }
+    if(!this.over && isOverflow(this.board)){
+      this.over = true; AudioEngine.overflow(); this.onOverflow();
+    }
+  }
+  queueGarbage(n){ this.pendingGarbage += n; }
+  draw(){
+    const ctx=this.ctx, cv=this.canvas;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.strokeStyle='rgba(255,90,90,.35)';
+    ctx.setLineDash([4,4]);
+    const dy = cellY(DANGER_ROW,0)+R+2;
+    ctx.beginPath(); ctx.moveTo(0,dy); ctx.lineTo(cv.width,dy); ctx.stroke();
+    ctx.setLineDash([]);
+    for(let r=0;r<MAX_ROWS;r++){
+      for(let c=0;c<COLS;c++){
+        const v = this.board[r][c];
+        if(v===null) continue;
+        this.drawBubble(cellX(r,c), cellY(r,c), colorHex(v));
+      }
+    }
+    for(const b of this.falling) this.drawBubble(b.x, b.y, colorHex(b.color), false, b.rot);
+    if(this.flying) this.drawBubble(this.flying.x, this.flying.y, colorHex(this.flying.color));
+    if(!this.over){
+      ctx.save();
+      ctx.translate(this.shooterX, this.shooterY);
+      ctx.rotate(this.angle+Math.PI/2);
+      ctx.strokeStyle='rgba(255,255,255,.5)';
+      ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-42); ctx.stroke();
+      ctx.restore();
+      this.drawBubble(this.shooterX, this.shooterY, colorHex(this.curColor), true);
+      ctx.beginPath();
+      ctx.arc(this.shooterX+32, this.shooterY+16, R*0.55, 0, Math.PI*2);
+      ctx.fillStyle = colorHex(this.nextColorVal);
+      ctx.fill();
+    } else {
+      ctx.fillStyle='rgba(6,9,18,.55)';
+      ctx.fillRect(0,cv.height-56,cv.width,56);
+      ctx.fillStyle='#ff8f6b';
+      ctx.font='bold 14px sans-serif';
+      ctx.textAlign='center';
+      ctx.fillText(this.won ? 'BOARD CLEARED' : 'OUT', cv.width/2, cv.height-24);
+      ctx.textAlign='left';
+    }
+    if(this.pendingGarbage>0){
+      ctx.fillStyle='#ff8f6b';
+      ctx.font='bold 12px sans-serif';
+      ctx.fillText('⚠ +'+this.pendingGarbage+' garbage row(s) incoming', 8, 16);
+    }
+  }
+  drawBubble(x,y,color,glow,rot){
+    const ctx=this.ctx;
+    ctx.save();
+    if(rot){ ctx.translate(x,y); ctx.rotate(rot); ctx.translate(-x,-y); }
+    if(glow){ ctx.shadowColor=color; ctx.shadowBlur=16; }
+    const grad = ctx.createRadialGradient(x-R*0.35,y-R*0.35,R*0.15,x,y,R);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.18, color);
+    grad.addColorStop(1, color);
+    ctx.beginPath();
+    ctx.arc(x,y,R-1,0,Math.PI*2);
+    ctx.fillStyle=grad;
+    ctx.fill();
+    ctx.lineWidth=1;
+    ctx.strokeStyle='rgba(0,0,0,.25)';
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/* ============================================================
+   Local 2-player mode — both players keyboard-only
+============================================================ */
+let localG1=null, localG2=null, localLoop=null;
+let localP1Name = 'Player 1', localP2Name = 'Player 2';
+let lastTickTime = 0;
+let keyState = {
+  p1:{left:false,right:false,leftT:0,rightT:0},
+  p2:{left:false,right:false,leftT:0,rightT:0}
+};
+function rotSpeedFor(pressedAt, now){
+  const held = Math.max(0, now - pressedAt) / 1000;
+  const t = Math.min(1, held / ROT_RAMP_TIME);
+  return ROT_BASE_SPEED + (ROT_MAX_SPEED - ROT_BASE_SPEED) * t;
+}
+
+function startLocal(){
+  AudioEngine.resume();
+  localP1Name = (document.getElementById('p1NameInput').value || '').trim().slice(0,14) || 'Player 1';
+  localP2Name = (document.getElementById('p2NameInput').value || '').trim().slice(0,14) || 'Player 2';
+
+  document.getElementById('menu').style.display='none';
+  document.getElementById('gameWrap').style.display='flex';
+  document.getElementById('roomBadge').style.display='none';
+  document.getElementById('roster').style.display='none';
+  document.getElementById('roster').innerHTML='';
+  const boards = document.getElementById('boards');
+  boards.innerHTML = `
+    <div class="boardCol">
+      <div class="boardLabel"><span class="dot"></span><b>${escapeHtml(localP1Name)}</b> · A/D aim · W or Space shoot</div>
+      <canvas id="c1"></canvas>
+      <div class="stat">Score <b id="s1">0</b></div>
+    </div>
+    <div class="boardCol">
+      <div class="boardLabel p2"><span class="dot"></span><b>${escapeHtml(localP2Name)}</b> · ←/→ aim · Enter shoot</div>
+      <canvas id="c2"></canvas>
+      <div class="stat">Score <b id="s2">0</b></div>
+    </div>`;
+  document.getElementById('hint').textContent = 'Match 3 or more same-colored bubbles to clear them — popped bubbles drop off the board instead of just vanishing. Bigger clears send multi-colored garbage rows to your opponent\u2019s board — whoever\u2019s board crosses the danger line first loses; clearing your whole board is an instant win.';
+
+  const c1 = document.getElementById('c1'), c2 = document.getElementById('c2');
+  localG1 = new Game(c1, {
+    onPop:(n)=> localG2 && localG2.queueGarbage(n),
+    onOverflow:()=> endLocal('p2', localP2Name),
+    onClear:()=> endLocal('p1', localP1Name),
+  });
+  localG2 = new Game(c2, {
+    onPop:(n)=> localG1 && localG1.queueGarbage(n),
+    onOverflow:()=> endLocal('p1', localP1Name),
+    onClear:()=> endLocal('p2', localP2Name),
+  });
+
+  keyState = {
+    p1:{left:false,right:false,leftT:0,rightT:0},
+    p2:{left:false,right:false,leftT:0,rightT:0}
+  };
+  window.addEventListener('keydown', localKeyDown);
+  window.addEventListener('keyup', localKeyUp);
+
+  AudioEngine.startMusic();
+
+  if(localLoop) cancelAnimationFrame(localLoop);
+  lastTickTime = 0;
+  function tick(now){
+    if(!lastTickTime) lastTickTime = now;
+    const dt = Math.min(0.05, (now - lastTickTime) / 1000);
+    lastTickTime = now;
+
+    if(keyState.p1.left)  localG1.rotate(-rotSpeedFor(keyState.p1.leftT, now) * dt);
+    if(keyState.p1.right) localG1.rotate( rotSpeedFor(keyState.p1.rightT, now) * dt);
+    if(keyState.p2.left)  localG2.rotate(-rotSpeedFor(keyState.p2.leftT, now) * dt);
+    if(keyState.p2.right) localG2.rotate( rotSpeedFor(keyState.p2.rightT, now) * dt);
+
+    localG1.update(); localG2.update();
+    localG1.draw(); localG2.draw();
+    document.getElementById('s1').textContent = localG1.score;
+    document.getElementById('s2').textContent = localG2.score;
+    localLoop = requestAnimationFrame(tick);
+  }
+  localLoop = requestAnimationFrame(tick);
+}
+function localKeyDown(e){
+  const k = e.key;
+  const now = performance.now();
+  if((k==='a' || k==='A') && !keyState.p1.left){ keyState.p1.left = true; keyState.p1.leftT = now; }
+  if((k==='d' || k==='D') && !keyState.p1.right){ keyState.p1.right = true; keyState.p1.rightT = now; }
+  if(k===' ' || k==='w' || k==='W'){ e.preventDefault(); localG1 && localG1.shoot(); }
+  if(k==='ArrowLeft' && !keyState.p2.left){ keyState.p2.left = true; keyState.p2.leftT = now; }
+  if(k==='ArrowRight' && !keyState.p2.right){ keyState.p2.right = true; keyState.p2.rightT = now; }
+  if(k==='Enter') localG2 && localG2.shoot();
+  if(k==='ArrowLeft'||k==='ArrowRight'||k==='ArrowUp'||k==='ArrowDown') e.preventDefault();
+}
+function localKeyUp(e){
+  const k = e.key;
+  if(k==='a' || k==='A') keyState.p1.left = false;
+  if(k==='d' || k==='D') keyState.p1.right = false;
+  if(k==='ArrowLeft') keyState.p2.left = false;
+  if(k==='ArrowRight') keyState.p2.right = false;
+}
+function endLocal(side, winnerName){
+  cancelAnimationFrame(localLoop); localLoop=null;
+  window.removeEventListener('keydown', localKeyDown);
+  window.removeEventListener('keyup', localKeyUp);
+  AudioEngine.stopMusic();
+  recordLocalWin(side);
+  showOverlay(`${winnerName} Wins!`, 'Back to the menu to start a new match');
+}
+
+/* ============================================================
+   Online battle mode — generalized N-vs-N (1v1 / 2v2 / 3v3),
+   synced by polling shared storage. Every player runs their own
+   Game instance; teammates and opponents are summarized in a
+   roster panel (name, score, board-fill danger meter, alive
+   status) rather than fully rendered, to keep 2v2/3v3 manageable.
+============================================================ */
+let room = { code:null, teamSize:1 };
+let myId = null, myName = 'You', myTeam = 'A';
+let meta = null;                 // {teamSize, players:[{id,name,team}], started}
+let othersState = {};            // playerId -> last polled state
+let onlineG = null;
+let pollTimer = null, drawTimer = null;
+let matchOver = false;
+let selectedTeamSize = 1;
+
+function selectTeamSize(n){
+  selectedTeamSize = n;
+  document.querySelectorAll('.teamSizeBtn').forEach(b=> b.classList.toggle('active', +b.dataset.size===n));
+}
+
+/* ---- Win/loss record, stored locally per-browser (not shared) ---- */
+async function sGetLocalStore(key){
+  try{ const r = await window.storage.get(key, false); return r? JSON.parse(r.value) : null; }
+  catch(e){ return null; }
+}
+async function sSetLocalStore(key,val){
+  try{ await window.storage.set(key, JSON.stringify(val), false); return true; }
+  catch(e){ return false; }
+}
+async function recordLocalWin(side){
+  const s = (await sGetLocalStore('localStats')) || {p1:0,p2:0};
+  s[side] = (s[side]||0) + 1;
+  await sSetLocalStore('localStats', s);
+  refreshStatsUI();
+}
+async function recordOnlineResult(won){
+  const s = (await sGetLocalStore('onlineStats')) || {wins:0,losses:0};
+  if(won) s.wins = (s.wins||0)+1; else s.losses = (s.losses||0)+1;
+  await sSetLocalStore('onlineStats', s);
+  refreshStatsUI();
+}
+async function refreshStatsUI(){
+  const ls = (await sGetLocalStore('localStats')) || {p1:0,p2:0};
+  const lEl = document.getElementById('localStatsLine');
+  if(lEl) lEl.textContent = `Local record — Player 1: ${ls.p1||0} win${(ls.p1||0)===1?'':'s'} · Player 2: ${ls.p2||0} win${(ls.p2||0)===1?'':'s'}`;
+  const os = (await sGetLocalStore('onlineStats')) || {wins:0,losses:0};
+  const total = (os.wins||0)+(os.losses||0);
+  const oEl = document.getElementById('onlineStatsLine');
+  if(oEl){
+    oEl.textContent = total
+      ? `Your online record: ${os.wins||0}W - ${os.losses||0}L (${Math.round((os.wins||0)/total*100)}% win rate)`
+      : 'Your online record: no games played yet';
+  }
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function randCode(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s=''; for(let i=0;i<4;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+function randId(){ return Math.random().toString(36).slice(2,10); }
+async function sGet(key){
+  try{ const r = await window.storage.get(key, true); return r? JSON.parse(r.value) : null; }
+  catch(e){ return null; }
+}
+async function sSet(key,val){
+  try{ await window.storage.set(key, JSON.stringify(val), true); return true; }
+  catch(e){ return false; }
+}
+
+async function createRoom(){
+  AudioEngine.resume();
+  myName = (document.getElementById('myNameInput').value || '').trim().slice(0,14) || 'Host';
+  myId = randId();
+  myTeam = 'A';
+  const code = randCode();
+  meta = { teamSize:selectedTeamSize, players:[{id:myId,name:myName,team:'A'}], started:false, createdAt:Date.now() };
+  const ok = await sSet('bb:'+code+':meta', meta);
+  if(!ok){ setStatus('Could not create room — check your connection and try again.'); return; }
+  room.code = code; room.teamSize = selectedTeamSize;
+  const need = selectedTeamSize*2;
+  setStatus('Room created — code: '+code+' — waiting for '+(need-1)+' more player(s) ('+selectedTeamSize+'v'+selectedTeamSize+')...');
+  waitForPlayersThenStart();
+}
+async function joinRoom(){
+  AudioEngine.resume();
+  myName = (document.getElementById('myNameInput').value || '').trim().slice(0,14) || 'Player';
+  const code = document.getElementById('roomInput').value.trim().toUpperCase();
+  if(code.length<4){ setStatus('Enter the 4-letter room code.'); return; }
+  const m = await sGet('bb:'+code+':meta');
+  if(!m){ setStatus('Room not found — double check the code.'); return; }
+  if(m.started){ setStatus('That room has already started.'); return; }
+  const need = m.teamSize*2;
+  if(m.players.length >= need){ setStatus('That room is already full.'); return; }
+  myId = randId();
+  const countA = m.players.filter(p=>p.team==='A').length;
+  const countB = m.players.filter(p=>p.team==='B').length;
+  myTeam = countA <= countB ? 'A' : 'B';
+  m.players.push({id:myId, name:myName, team:myTeam});
+  if(m.players.length >= need) m.started = true;
+  await sSet('bb:'+code+':meta', m);
+  meta = m; room.code = code; room.teamSize = m.teamSize;
+  if(m.players.length >= need){
+    setStatus('Room full — starting match...');
+    beginOnlineGame();
+  } else {
+    setStatus('Joined room '+code+' — waiting for '+(need-m.players.length)+' more player(s)...');
+    waitForPlayersThenStart();
+  }
+}
+function setStatus(msg){ document.getElementById('onlineStatus').textContent = msg; }
+
+function waitForPlayersThenStart(){
+  pollTimer = setInterval(async ()=>{
+    const m = await sGet('bb:'+room.code+':meta');
+    if(!m) return;
+    meta = m;
+    const need = m.teamSize*2;
+    if(m.players.length >= need){
+      clearInterval(pollTimer); pollTimer=null;
+      if(!m.started){ m.started = true; await sSet('bb:'+room.code+':meta', m); }
+      beginOnlineGame();
+    }
+  }, 1100);
+}
+
+function teamLabel(team){ return team==='A' ? 'Team A' : 'Team B'; }
+
+function beginOnlineGame(){
+  matchOver = false;
+  othersState = {};
+  document.getElementById('menu').style.display='none';
+  document.getElementById('gameWrap').style.display='flex';
+  const badge = document.getElementById('roomBadge');
+  badge.style.display='inline-block';
+  badge.textContent = 'Room '+room.code+' · '+room.teamSize+'v'+room.teamSize+' · You are on '+teamLabel(myTeam);
+
+  const boards = document.getElementById('boards');
+  boards.innerHTML = `
+    <div class="boardCol">
+      <div class="boardLabel"><span class="dot"></span><b>${escapeHtml(myName)}</b> (you) · mouse aim + click, or drag + release on touch</div>
+      <canvas id="myC"></canvas>
+      <div class="stat">Score <b id="myS">0</b></div>
+    </div>`;
+  document.getElementById('roster').style.display='flex';
+
+  document.getElementById('hint').textContent = room.teamSize>1
+    ? 'Keep this page open — state syncs roughly once per second. Popped bubbles drop off the board; clearing your own board just refills it instead of ending the match. Garbage from your clears goes to a random opponent. A team is defeated once every member\u2019s board has gone over the danger line.'
+    : 'Keep this page open on both sides — state syncs roughly once per second. Popped bubbles drop off the board, and bigger clears send multi-colored garbage rows to your opponent; whoever\u2019s board crosses the danger line first loses.';
+
+  const myC = document.getElementById('myC');
+
+  onlineG = new Game(myC, {
+    mouseControl:true,
+    reviveOnClear: room.teamSize>1,
+    onPop:(n)=> pushGarbageOut(n),
+    onOverflow:()=>{ pushMyState(); checkMatchEnd(); },
+    onClear:()=>{ pushMyState(); checkMatchEnd(); },
+  });
+
+  AudioEngine.startMusic();
+  pushMyState();
+  updateRosterUI();
+
+  drawTimer = setInterval(()=>{
+    onlineG.update();
+    onlineG.draw();
+    document.getElementById('myS').textContent = onlineG.score;
+  }, 1000/60);
+
+  let lastPush = 0;
+  pollTimer = setInterval(()=>{
+    pollAll();
+    const now = Date.now();
+    if(now-lastPush>800){ pushMyState(); lastPush=now; }
+  }, 900);
+}
+
+async function pushMyState(){
+  if(!onlineG || !room.code) return;
+  await sSet('bb:'+room.code+':state:'+myId, {
+    board: onlineG.board, score: onlineG.score,
+    over: onlineG.over, won: onlineG.won,
+    name: myName, team: myTeam, ts: Date.now()
+  });
+}
+async function pushGarbageOut(n){
+  if(!meta) return;
+  const enemies = meta.players.filter(p=>p.id!==myId && p.team!==myTeam);
+  if(!enemies.length) return;
+  const aliveEnemies = enemies.filter(p=>{ const st=othersState[p.id]; return !(st && st.over); });
+  const pool = aliveEnemies.length ? aliveEnemies : enemies;
+  const target = pool[Math.floor(Math.random()*pool.length)];
+  const key = 'bb:'+room.code+':garbage:'+target.id;
+  const cur = await sGet(key);
+  const total = (cur? cur.n : 0) + n;
+  await sSet(key, {n: total, ts: Date.now()});
+}
+async function pollAll(){
+  if(!meta || !room.code) return;
+  for(const p of meta.players){
+    if(p.id===myId) continue;
+    const st = await sGet('bb:'+room.code+':state:'+p.id);
+    if(st) othersState[p.id] = st;
+  }
+  updateRosterUI();
+  checkMatchEnd();
+  const myGarbageKey = 'bb:'+room.code+':garbage:'+myId;
+  const g = await sGet(myGarbageKey);
+  if(g && g.n>0 && onlineG){
+    onlineG.queueGarbage(g.n);
+    await sSet(myGarbageKey, {n:0, ts:Date.now()});
+  }
+}
+function updateRosterUI(){
+  if(!meta) return;
+  const teamA = meta.players.filter(p=>p.team==='A');
+  const teamB = meta.players.filter(p=>p.team==='B');
+  const rowHtml = (p)=>{
+    const st = p.id===myId ? {score:onlineG?onlineG.score:0, over:onlineG?onlineG.over:false, won:onlineG?onlineG.won:false, board:onlineG?onlineG.board:null} : othersState[p.id];
+    const score = st ? st.score : 0;
+    const dead = !!(st && st.over && !st.won);
+    const pct = st && st.board ? fillPercent(st.board) : 0;
+    const nameClass = 'rname' + (p.id===myId?' me':'') + (dead?' dead':'');
+    return `<div class="rosterRow">
+      <div class="rosterTop"><span class="${nameClass}">${escapeHtml(p.name)}</span><span class="rscore">${score}</span></div>
+      <div class="fillBar"><i class="${pct>=75?'danger':''}" style="width:${pct}%"></i></div>
+    </div>`;
+  };
+  const roster = document.getElementById('roster');
+  roster.innerHTML = `
+    <div class="rosterTeam teamA"><h4><span class="dot"></span>${myTeam==='A'?'Your Team':'Enemy Team'} (A)</h4>${teamA.map(rowHtml).join('')}</div>
+    <div class="rosterTeam teamB"><h4><span class="dot"></span>${myTeam==='B'?'Your Team':'Enemy Team'} (B)</h4>${teamB.map(rowHtml).join('')}</div>`;
+}
+
+function checkMatchEnd(){
+  if(matchOver || !meta) return;
+  const status = {};
+  status[myId] = { team: myTeam, over: onlineG.over, won: onlineG.won };
+  for(const pid in othersState){
+    const s = othersState[pid];
+    status[pid] = { team: s.team, over: s.over, won: s.won };
+  }
+  // A full clear (only possible in 1v1, since team modes revive instead) wins instantly.
+  for(const p of meta.players){
+    const st = status[p.id];
+    if(st && st.won){
+      matchOver = true;
+      finishOnline(p.team === myTeam);
+      return;
+    }
+  }
+  let aliveA=false, aliveB=false;
+  for(const p of meta.players){
+    const st = status[p.id];
+    const knownOver = st ? st.over : false; // not yet reported -> assume still alive
+    if(!knownOver){ if(p.team==='A') aliveA=true; else aliveB=true; }
+  }
+  if(!aliveA || !aliveB){
+    matchOver = true;
+    const myTeamAlive = myTeam==='A' ? aliveA : aliveB;
+    finishOnline(myTeamAlive);
+  }
+}
+function finishOnline(iWin){
+  if(pollTimer) clearInterval(pollTimer);
+  if(drawTimer) clearInterval(drawTimer);
+  pushMyState();
+  AudioEngine.stopMusic();
+  recordOnlineResult(iWin);
+  if(iWin) AudioEngine.win(); else AudioEngine.overflow();
+  const teamWord = room.teamSize>1 ? 'Your team' : 'You';
+  showOverlay(iWin? (teamWord+' Win! 🎉') : (teamWord+' Lose'),
+    iWin? 'The other team went over the danger line.' : 'Your team went over the danger line.');
+}
+
+/* ============================================================
+   Shared: end overlay / back to menu
+============================================================ */
+function showOverlay(title, sub){
+  document.getElementById('overlayTitle').textContent = title;
+  document.getElementById('overlaySub').textContent = sub;
+  document.getElementById('overlay').style.display='flex';
+}
+function backToMenu(){
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('gameWrap').style.display='none';
+  document.getElementById('menu').style.display='flex';
+  document.getElementById('onlineStatus').textContent='';
+  document.getElementById('roster').style.display='none';
+  document.getElementById('roster').innerHTML='';
+  if(localLoop) cancelAnimationFrame(localLoop);
+  if(pollTimer) clearInterval(pollTimer);
+  if(drawTimer) clearInterval(drawTimer);
+  window.removeEventListener('keydown', localKeyDown);
+  window.removeEventListener('keyup', localKeyUp);
+  AudioEngine.stopMusic();
+  room = {code:null, teamSize:1};
+  meta = null; othersState = {}; onlineG = null; matchOver = false;
+}
+refreshStatsUI();
+</script>
+</body>
+</html>
